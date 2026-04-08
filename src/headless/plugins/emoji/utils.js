@@ -1,27 +1,129 @@
 import { ASCII_REPLACE_REGEX, CODEPOINTS_REGEX } from './regexes.js';
 import { unescapeHTML } from '../../utils/html.js';
 import converse from '../../shared/api/public.js';
+import _converse from '../../shared/_converse.js';
 
 const { u } = converse.env;
 
 // Closured cache
 const emojis_by_attribute = {};
 
-
 const ASCII_LIST = {
-    '*\\0/*':'1f646', '*\\O/*':'1f646', '-___-':'1f611', ':\'-)':'1f602', '\':-)':'1f605', '\':-D':'1f605', '>:-)':'1f606', '\':-(':'1f613',
-    '>:-(':'1f620', ':\'-(':'1f622', 'O:-)':'1f607', '0:-3':'1f607', '0:-)':'1f607', '0;^)':'1f607', 'O;-)':'1f607', '0;-)':'1f607', 'O:-3':'1f607',
-    '-__-':'1f611', ':-Þ':'1f61b', '</3':'1f494', ':\')':'1f602', ':-D':'1f603', '\':)':'1f605', '\'=)':'1f605', '\':D':'1f605', '\'=D':'1f605',
-    '>:)':'1f606', '>;)':'1f606', '>=)':'1f606', ';-)':'1f609', '*-)':'1f609', ';-]':'1f609', ';^)':'1f609', '\':(':'1f613', '\'=(':'1f613',
-    ':-*':'1f618', ':^*':'1f618', '>:P':'1f61c', 'X-P':'1f61c', '>:[':'1f61e', ':-(':'1f61e', ':-[':'1f61e', '>:(':'1f620', ':\'(':'1f622',
-    ';-(':'1f622', '>.<':'1f623', '#-)':'1f635', '%-)':'1f635', 'X-)':'1f635', '\\0/':'1f646', '\\O/':'1f646', '0:3':'1f607', '0:)':'1f607',
-    'O:)':'1f607', 'O=)':'1f607', 'O:3':'1f607', 'B-)':'1f60e', '8-)':'1f60e', 'B-D':'1f60e', '8-D':'1f60e', '-_-':'1f611', '>:\\':'1f615',
-    '>:/':'1f615', ':-/':'1f615', ':-.':'1f615', ':-P':'1f61b', ':Þ':'1f61b', ':-b':'1f61b', ':-O':'1f62e', 'O_O':'1f62e', '>:O':'1f62e',
-    ':-X':'1f636', ':-#':'1f636', ':-)':'1f642', '(y)':'1f44d', '<3':'2764', ':D':'1f603', '=D':'1f603', ';)':'1f609', '*)':'1f609',
-    ';]':'1f609', ';D':'1f609', ':*':'1f618', '=*':'1f618', ':(':'1f61e', ':[':'1f61e', '=(':'1f61e', ':@':'1f620', ';(':'1f622', 'D:':'1f628',
-    ':$':'1f633', '=$':'1f633', '#)':'1f635', '%)':'1f635', 'X)':'1f635', 'B)':'1f60e', '8)':'1f60e', ':/':'1f615', ':\\':'1f615', '=/':'1f615',
-    '=\\':'1f615', ':L':'1f615', '=L':'1f615', ':P':'1f61b', '=P':'1f61b', ':b':'1f61b', ':O':'1f62e', ':X':'1f636', ':#':'1f636', '=X':'1f636',
-    '=#':'1f636', ':)':'1f642', '=]':'1f642', '=)':'1f642', ':]':'1f642'
+    '*\\0/*': '1f646',
+    '*\\O/*': '1f646',
+    '-___-': '1f611',
+    ":'-)": '1f602',
+    "':-)": '1f605',
+    "':-D": '1f605',
+    '>:-)': '1f606',
+    "':-(": '1f613',
+    '>:-(': '1f620',
+    ":'-(": '1f622',
+    'O:-)': '1f607',
+    '0:-3': '1f607',
+    '0:-)': '1f607',
+    '0;^)': '1f607',
+    'O;-)': '1f607',
+    '0;-)': '1f607',
+    'O:-3': '1f607',
+    '-__-': '1f611',
+    ':-Þ': '1f61b',
+    '</3': '1f494',
+    ":')": '1f602',
+    ':-D': '1f603',
+    "':)": '1f605',
+    "'=)": '1f605',
+    "':D": '1f605',
+    "'=D": '1f605',
+    '>:)': '1f606',
+    '>;)': '1f606',
+    '>=)': '1f606',
+    ';-)': '1f609',
+    '*-)': '1f609',
+    ';-]': '1f609',
+    ';^)': '1f609',
+    "':(": '1f613',
+    "'=(": '1f613',
+    ':-*': '1f618',
+    ':^*': '1f618',
+    '>:P': '1f61c',
+    'X-P': '1f61c',
+    '>:[': '1f61e',
+    ':-(': '1f61e',
+    ':-[': '1f61e',
+    '>:(': '1f620',
+    ":'(": '1f622',
+    ';-(': '1f622',
+    '>.<': '1f623',
+    '#-)': '1f635',
+    '%-)': '1f635',
+    'X-)': '1f635',
+    '\\0/': '1f646',
+    '\\O/': '1f646',
+    '0:3': '1f607',
+    '0:)': '1f607',
+    'O:)': '1f607',
+    'O=)': '1f607',
+    'O:3': '1f607',
+    'B-)': '1f60e',
+    '8-)': '1f60e',
+    'B-D': '1f60e',
+    '8-D': '1f60e',
+    '-_-': '1f611',
+    '>:\\': '1f615',
+    '>:/': '1f615',
+    ':-/': '1f615',
+    ':-.': '1f615',
+    ':-P': '1f61b',
+    ':Þ': '1f61b',
+    ':-b': '1f61b',
+    ':-O': '1f62e',
+    'O_O': '1f62e',
+    '>:O': '1f62e',
+    ':-X': '1f636',
+    ':-#': '1f636',
+    ':-)': '1f642',
+    '(y)': '1f44d',
+    '<3': '2764',
+    ':D': '1f603',
+    '=D': '1f603',
+    ';)': '1f609',
+    '*)': '1f609',
+    ';]': '1f609',
+    ';D': '1f609',
+    ':*': '1f618',
+    '=*': '1f618',
+    ':(': '1f61e',
+    ':[': '1f61e',
+    '=(': '1f61e',
+    ':@': '1f620',
+    ';(': '1f622',
+    'D:': '1f628',
+    ':$': '1f633',
+    '=$': '1f633',
+    '#)': '1f635',
+    '%)': '1f635',
+    'X)': '1f635',
+    'B)': '1f60e',
+    '8)': '1f60e',
+    ':/': '1f615',
+    ':\\': '1f615',
+    '=/': '1f615',
+    '=\\': '1f615',
+    ':L': '1f615',
+    '=L': '1f615',
+    ':P': '1f61b',
+    '=P': '1f61b',
+    ':b': '1f61b',
+    ':O': '1f62e',
+    ':X': '1f636',
+    ':#': '1f636',
+    '=X': '1f636',
+    '=#': '1f636',
+    ':)': '1f642',
+    '=]': '1f642',
+    '=)': '1f642',
+    ':]': '1f642',
 };
 
 function toCodePoint(unicode_surrogates) {
@@ -40,6 +142,37 @@ function toCodePoint(unicode_surrogates) {
         }
     }
     return r.join('-');
+}
+
+/**
+ * If it already looks like a shortname, use it directly.
+ * Otherwise try to resolve it via codepoint.
+ *
+ * @param {string} emoji - A unicode emoji or shortname
+ */
+export function emojiToShortname(emoji) {
+    const by_cp = getEmojisByAttribute('cp');
+
+    let shortname;
+    if (emoji.match(/^:[a-zA-Z0-9_+*-]+:$/)) {
+        shortname = emoji;
+    } else {
+        const cp = u.emojis.emojiToCodepointKey(emoji);
+        shortname = by_cp[cp]?.sn ?? emoji;
+    }
+    return shortname;
+}
+
+/**
+ * Convert a unicode emoji string to its codepoint key as used in the emoji data
+ * (e.g. '❤️' → '2764-fe0f', '👍' → '1f44d').
+ * @param {string} emoji
+ * @returns {string}
+ */
+export function emojiToCodepointKey(emoji) {
+    return [...emoji]
+        .map((c) => c.codePointAt(0).toString(16))
+        .join('-');
 }
 
 function fromCodePoint(codepoint) {
@@ -145,11 +278,11 @@ export function getCodePointReferences(text) {
     return references;
 }
 
-function addEmojisMarkup (text) {
+function addEmojisMarkup(text) {
     let list = [text];
     [...getShortnameReferences(text), ...getCodePointReferences(text)]
         .sort((a, b) => b.begin - a.begin)
-        .forEach(ref => {
+        .forEach((ref) => {
             const text = list.shift();
             const emoji = ref.emoji || ref.shortname;
             list = [text.slice(0, ref.begin) + emoji + text.slice(ref.end), ...list];
@@ -160,12 +293,10 @@ function addEmojisMarkup (text) {
 /**
  * Replaces all shortnames in the passed in string with their
  * unicode (emoji) representation.
- * @namespace u
- * @method u.shortnamesToUnicode
  * @param {String} str - String containing the shortname(s)
  * @returns {String}
  */
-function shortnamesToUnicode (str) {
+function shortnamesToUnicode(str) {
     return addEmojisMarkup(convertASCII2Emoji(str)).pop();
 }
 
@@ -182,15 +313,13 @@ export function isOnlyEmojis(text) {
         return false;
     }
     const emojis = words.filter((text) => {
-        const refs = getCodePointReferences(u.shortnamesToUnicode(text));
+        const refs = getCodePointReferences(u.emojis.shortnamesToUnicode(text));
         return refs.length === 1 && (text.toLowerCase() === refs[0]['shortname'] || text === refs[0]['emoji']);
     });
     return emojis.length === words.length;
 }
 
 /**
- * @namespace u
- * @method u.getEmojisByAttribute
  * @param { 'category'|'cp'|'sn' } attr
  *  The attribute according to which the returned map should be keyed.
  * @returns { Object }
@@ -203,27 +332,23 @@ function getEmojisByAttribute(attr) {
     if (attr === 'category') {
         return converse.emojis.json;
     }
-    const all_variants = converse.emojis.list
-        .map(e => e[attr])
-        .filter((c, i, arr) => arr.indexOf(c) == i);
+    const all_variants = converse.emojis.list.map((e) => e[attr]).filter((c, i, arr) => arr.indexOf(c) == i);
 
     emojis_by_attribute[attr] = {};
-    all_variants.forEach(v => (emojis_by_attribute[attr][v] = converse.emojis.list.find(i => i[attr] === v)));
+    all_variants.forEach((v) => (emojis_by_attribute[attr][v] = converse.emojis.list.find((i) => i[attr] === v)));
     return emojis_by_attribute[attr];
 }
 
-const exports = {
-    convertASCII2Emoji,
-    getCodePointReferences,
-    getEmojisByAttribute,
-    getShortnameReferences,
-    isOnlyEmojis,
-    shortnamesToUnicode,
-};
-
 Object.assign(u, {
-    ...exports, // DEPRECATED
     emojis: {
-        ...exports,
+        convert,
+        convertASCII2Emoji,
+        emojiToCodepointKey,
+        emojiToShortname,
+        getCodePointReferences,
+        getEmojisByAttribute,
+        getShortnameReferences,
+        isOnlyEmojis,
+        shortnamesToUnicode,
     },
 });
